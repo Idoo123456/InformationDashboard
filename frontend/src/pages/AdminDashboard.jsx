@@ -1089,49 +1089,21 @@ function AdminDashboard() {
       )}
 
       <div className={`admin-sidebar ${isMobileSidebarOpen ? 'open' : ''}`}>
-        <div className="admin-brand" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.85rem', padding: '1.25rem 1.15rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+        <div className="admin-brand">
+          <div className="admin-brand-left">
             <img 
               src={logoUnri} 
               alt="Logo UNRI" 
-              style={{ 
-                width: '42px', 
-                height: '42px', 
-                objectFit: 'contain',
-                flexShrink: 0,
-                filter: 'drop-shadow(0 2px 5px rgba(0,0,0,0.06))' 
-              }} 
+              className="admin-brand-logo"
             />
-            <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left', lineHeight: 1.15, fontFamily: "'Outfit', sans-serif" }}>
-              <span style={{ 
-                fontSize: '0.68rem', 
-                fontWeight: 800, 
-                letterSpacing: '1.2px', 
-                textTransform: 'uppercase', 
-                color: '#3b82f6' 
-              }}>
-                Information
-              </span>
-              <span style={{ 
-                fontSize: '1.08rem', 
-                fontWeight: 800, 
-                color: '#0f172a', 
-                letterSpacing: '-0.3px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.35rem',
-                marginTop: '1px'
-              }}>
-                <span>Dashboard</span>
-                <span style={{ 
-                  background: 'linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%)', 
-                  WebkitBackgroundClip: 'text', 
-                  WebkitTextFillColor: 'transparent',
-                  fontWeight: 900
-                }}>
-                  UPA
-                </span>
-              </span>
+            <div className="admin-brand-text">
+              <div className="admin-brand-title">
+                <span>SIAGAK</span>
+                <span className="admin-brand-title-accent">PERPUS</span>
+              </div>
+              <div className="admin-brand-desc">
+                Sistem Informasi Agenda Perpustakaan
+              </div>
             </div>
           </div>
           <button 
@@ -1141,7 +1113,7 @@ function AdminDashboard() {
             aria-label="Tutup Menu Dasbor"
             title="Tutup Menu"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
         <nav className="admin-nav" style={{ flex: 1 }}>
