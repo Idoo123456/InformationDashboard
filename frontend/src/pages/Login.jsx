@@ -7,6 +7,7 @@ import bgPerpus from '../assets/bg-perpus.png';
 import '../styles/modern-login.css';
 
 export default function Login() {
+  const appVersion = import.meta.env.VITE_APP_VERSION || '1.0.0';
   const { isAuthenticated, setIsAuthenticated, setCurrentUser, basePath, prefix } = useDashboard();
   const navigate = useNavigate();
 
@@ -69,14 +70,16 @@ export default function Login() {
               <img src={logoUnri} alt="UNRI" />
             </div>
             <div className="premium-brand-text">
-              <h2>Universitas Riau</h2>
-              <span>Sistem Informasi Terpadu</span>
+              <h2 className="premium-brand-title">
+                SIAGAK <span className="premium-brand-accent">PERPUS</span>
+              </h2>
+              <p className="premium-brand-desc">Sistem Informasi Agenda Kegiatan Perpustakaan</p>
             </div>
           </div>
 
           <div className="premium-quote-card">
             <h3>"Memberikan pengalaman informasi terbaik untuk sivitas akademika."</h3>
-            <p>Satu platform untuk mengelola jadwal, pengumuman, dan tampilan layar digital di seluruh fakultas secara real-time.</p>
+            <p>Satu platform terintegrasi untuk mengelola jadwal kegiatan, pengumuman, dan tampilan layar informasi perpustakaan secara real-time.</p>
             
             <div className="premium-features-row">
               <div className="feat-chip">
@@ -99,6 +102,11 @@ export default function Login() {
         <div className="cool-form-wrapper">
           
           <div className="cool-form-header">
+            <div className="cool-version-badge">
+              <span className="cool-version-dot" />
+              <span className="cool-version-name">SIAGAK PERPUS</span>
+              <span className="cool-version-tag">v{appVersion}</span>
+            </div>
             <h2>Portal <span>Admin</span></h2>
             <p>Masukkan kredensial Anda untuk melanjutkan ke dasbor pengelolaan.</p>
           </div>
@@ -182,7 +190,13 @@ export default function Login() {
           </form>
 
           <div className="cool-footer">
-            <p>Sistem Informasi Terpadu &copy; {new Date().getFullYear()}</p>
+            <div className="cool-footer-brand">
+              <strong>SIAGAK PERPUS</strong> &bull; Sistem Informasi Agenda Kegiatan Perpustakaan
+            </div>
+            <div className="cool-footer-meta">
+              <span>&copy; {new Date().getFullYear()} UPA Perpustakaan Universitas Riau</span>
+              <span className="cool-footer-version">v{appVersion}</span>
+            </div>
           </div>
           
         </div>

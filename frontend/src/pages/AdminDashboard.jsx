@@ -1102,7 +1102,7 @@ function AdminDashboard() {
                 <span className="admin-brand-title-accent">PERPUS</span>
               </div>
               <div className="admin-brand-desc">
-                Sistem Informasi Agenda Perpustakaan
+                Sistem Informasi Agenda Kegiatan Perpustakaan
               </div>
             </div>
           </div>
@@ -1183,6 +1183,10 @@ function AdminDashboard() {
           <button onClick={() => { setIsMobileSidebarOpen(false); handleLogout(); }} className="nav-btn nav-btn-logout">
             <LogOut size={18} /> Keluar Dasbor
           </button>
+          <div className="admin-sidebar-version">
+            <span>SIAGAK PERPUS</span>
+            <span className="admin-version-pill">v{import.meta.env.VITE_APP_VERSION || '1.0.0'}</span>
+          </div>
         </div>
       </div>
       

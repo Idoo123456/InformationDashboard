@@ -57,7 +57,7 @@ html, body {
 
 /* -------------------- SIDEBAR -------------------- */
 .admin-sidebar {
-  width: 278px;
+  width: 295px;
   background: var(--admin-sidebar-bg);
   display: flex;
   flex-direction: column;
@@ -72,8 +72,8 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: 1.15rem 0.9rem;
+  gap: 0.45rem;
+  padding: 1.1rem 0.85rem;
   position: relative;
 }
 
@@ -90,14 +90,14 @@ html, body {
 .admin-brand-left {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.55rem;
   min-width: 0;
   flex: 1;
 }
 
 .admin-brand-logo {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   object-fit: contain;
   flex-shrink: 0;
   filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.06));
@@ -132,11 +132,11 @@ html, body {
 }
 
 .admin-brand-desc {
-  font-size: 0.64rem;
+  font-size: 0.59rem;
   font-weight: 600;
   color: #000000;
   line-height: 1.25;
-  letter-spacing: -0.15px;
+  letter-spacing: -0.2px;
   white-space: nowrap;
 }
 
@@ -179,8 +179,31 @@ html, body {
 }
 
 .admin-nav-footer {
-  padding: 1.25rem 1rem;
+  padding: 1rem 1rem 0.9rem 1rem;
   border-top: 1px solid #f1f5f9;
+}
+
+.admin-sidebar-version {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0.5rem 0 0.5rem;
+  margin-top: 0.2rem;
+  border-top: 1px dashed #e2e8f0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.admin-version-pill {
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 .nav-btn.nav-btn-tv {
@@ -1241,8 +1264,8 @@ html, body {
     top: 0;
     left: 0;
     bottom: 0;
-    width: 300px;
-    max-width: 88vw;
+    width: 312px;
+    max-width: 90vw;
     height: 100vh;
     margin: 0;
     border-radius: 0 1.25rem 1.25rem 0;
@@ -1258,26 +1281,26 @@ html, body {
   }
 
   .admin-brand {
-    padding: 1rem 0.75rem;
-    gap: 0.4rem;
+    padding: 0.95rem 0.7rem;
+    gap: 0.35rem;
   }
 
   .admin-brand-logo {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
   }
 
   .admin-brand-title {
-    font-size: 1rem;
+    font-size: 0.98rem;
   }
 
   .admin-brand-desc {
-    font-size: clamp(0.54rem, 2.5vw, 0.61rem);
+    font-size: clamp(0.49rem, 2.25vw, 0.57rem);
   }
 
   .admin-sidebar-close-btn {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
   }
 
   /* Saat aktif, sidebar meluncur masuk menimpa layar */

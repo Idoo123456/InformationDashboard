@@ -70,20 +70,32 @@
   height: auto;
 }
 
-.premium-brand-text h2 {
+.premium-brand-text h2,
+.premium-brand-title {
   color: #ffffff;
-  font-size: 1.4rem;
-  font-weight: 700;
-  margin: 0 0 0.1rem 0;
-  letter-spacing: -0.5px;
+  font-size: 1.45rem;
+  font-weight: 800;
+  margin: 0 0 0.2rem 0;
+  letter-spacing: -0.3px;
+  line-height: 1.1;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
-.premium-brand-text span {
-  color: #94a3b8;
+.premium-brand-accent {
+  color: #38bdf8;
+  font-weight: 900;
+}
+
+.premium-brand-desc {
+  color: #f8fafc;
   font-size: 0.85rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  font-weight: 500;
+  margin: 0;
+  line-height: 1.3;
+  letter-spacing: 0.1px;
+  opacity: 0.92;
 }
 
 /* Glassmorphism Quote Card */
@@ -164,8 +176,44 @@
 }
 
 .cool-form-header {
-  margin-bottom: 2.5rem;
+  margin-bottom: 2rem;
   text-align: left;
+}
+
+.cool-version-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  margin-bottom: 0.85rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #1e40af;
+}
+
+.cool-version-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+}
+
+.cool-version-name {
+  letter-spacing: 0.4px;
+}
+
+.cool-version-tag {
+  background: #2563eb;
+  color: #ffffff;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 .cool-form-header h2 {
@@ -439,15 +487,46 @@
 
 /* Footer */
 .cool-footer {
-  margin-top: 3rem;
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
   text-align: left;
 }
 
-.cool-footer p {
-  color: #94a3b8;
-  font-size: 0.85rem;
+.cool-footer-brand {
+  font-size: 0.82rem;
+  color: #334155;
   font-weight: 500;
-  margin: 0;
+}
+
+.cool-footer-brand strong {
+  color: #0f172a;
+  font-weight: 800;
+}
+
+.cool-footer-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.cool-footer-version {
+  background: #f1f5f9;
+  color: #1e293b;
+  border: 1px solid #e2e8f0;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 /* ==========================================
@@ -460,8 +539,9 @@
   }
   
   .premium-left {
-    padding: 3rem 2rem;
-    min-height: 400px;
+    padding: 2.25rem 1.5rem;
+    min-height: auto;
+    gap: 1.75rem;
     flex: none;
   }
 
@@ -470,13 +550,17 @@
   }
 
   .premium-quote-card h3 {
-    font-size: 1.5rem;
+    font-size: 1.35rem;
   }
   
   .premium-right {
-    padding: 3rem 1.5rem;
+    padding: 2.5rem 1.25rem;
     flex: none;
-    min-height: 600px;
+    min-height: auto;
+  }
+
+  .cool-form-wrapper {
+    padding: 0.5rem;
   }
 }
 
