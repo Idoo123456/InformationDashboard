@@ -7,7 +7,7 @@ import {
 import Swal from 'sweetalert2';
 import { useDashboard, FACULTY_LIST } from '../../context/DashboardContext';
 
-export default function TvDeviceManager({ onRequestsUpdated }) {
+export default function TvDeviceManager({ onRequestsUpdated, onDevicesUpdated }) {
   const { prefix, currentUser } = useDashboard();
   
   // Tab Level 1: 'devices' atau 'requests'
@@ -60,12 +60,16 @@ export default function TvDeviceManager({ onRequestsUpdated }) {
     setLoading(true);
     try {
       const url = selectedFacultyFilter === 'all' 
-        ? '/api/tv-devices' 
-        : `/api/tv-devices?faculty=${selectedFacultyFilter}`;
-      const res = await fetch(url);
+        ? `/api/tv-devices?_t=${Date.now()}` 
+        : `/api/tv-devices?faculty=${encodeURIComponent(selectedFacultyFilter)}&_t=${Date.now()}`;
+      const res = await fetch(url, {
+        cache: 'no-store',
+        headers: { Pragma: 'no-cache', 'Cache-Control': 'no-cache' }
+      });
       if (res.ok) {
         const data = await res.json();
-        setDevices(data);
+        setDevices(Array.isArray(data) ? data : []);
+        if (onDevicesUpdated) onDevicesUpdated();
       }
     } catch (err) {
       console.error('Error fetching tv devices:', err);
@@ -236,6 +240,7 @@ export default function TvDeviceManager({ onRequestsUpdated }) {
       });
       if (res.ok) {
         setDevices(prev => prev.map(d => d.id === dev.id ? { ...d, is_active: nextStatus } : d));
+        if (onDevicesUpdated) onDevicesUpdated();
       }
     } catch (e) {
       console.error('Toggle status error:', e);
@@ -636,10 +641,14 @@ export default function TvDeviceManager({ onRequestsUpdated }) {
             <div style={{ textAlign: 'center', padding: '3.5rem 1rem', background: 'white', borderRadius: '1rem', border: '1px solid #e2e8f0' }}>
               <Tv size={48} color="#cbd5e1" style={{ margin: '0 auto 1rem' }} />
               <h3 style={{ margin: '0 0 0.5rem 0', color: '#334155', fontSize: '1.25rem' }}>
-                {searchQuery ? 'Tidak Ada TV yang Cocok' : 'Belum Ada TV di Fakultas Ini'}
+                {searchQuery
+                  ? 'Tidak Ada TV yang Cocok'
+                  : (selectedFacultyFilter === 'all' ? 'Belum Ada Perangkat TV Terdaftar' : 'Belum Ada TV di Fakultas Ini')}
               </h3>
               <p style={{ margin: '0 auto 1.25rem auto', color: '#64748b', fontSize: '0.9rem', maxWidth: '420px' }}>
-                Sebagai Super Administrator, Anda dapat langsung menambahkan TV baru untuk fakultas ini.
+                {selectedFacultyFilter === 'all'
+                  ? 'Database perangkat TV masih kosong. Sebagai Super Administrator, Anda dapat langsung menambahkan TV baru untuk pusat atau fakultas.'
+                  : 'Sebagai Super Administrator, Anda dapat langsung menambahkan TV baru untuk fakultas ini.'}
               </p>
               <button
                 onClick={handleOpenAddModal}

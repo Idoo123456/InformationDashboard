@@ -36,7 +36,7 @@ import {
   showRoomConflictPopup
 } from '../utils/adminAlerts';
 import { getLocalDateStr, getStartOfMonthStr, getEndOfMonthStr } from '../utils/dateUtils';
-import { DEFAULT_CAMPUS_TVS, fetchCampusTvDevices } from '../utils/tvDevices';
+import { fetchCampusTvDevices } from '../utils/tvDevices';
 
 function AdminDashboard() {
   const [croppingImage, setCroppingImage] = useState(null);
@@ -160,25 +160,24 @@ function AdminDashboard() {
     fetchMasterRooms();
   }, [prefix, currentUser?.faculty_prefix, isSuperAdmin]);
 
-  // Master Perangkat TV (sinkron antara Slide dan Kegiatan)
-  const activeFacPrefix = currentUser?.faculty_prefix || prefix || 'main';
-  const isMainCampusAdmin = activeFacPrefix === 'main';
-  const [availableTvs, setAvailableTvs] = useState(() => (isMainCampusAdmin ? DEFAULT_CAMPUS_TVS : []));
+  // Master Perangkat TV (murni dari database & sinkron dengan unit/fakultas aktif)
+  const activeFacPrefix = isSuperAdmin ? (prefix || 'main') : (currentUser?.faculty_prefix || prefix || 'main');
+  const [availableTvs, setAvailableTvs] = useState([]);
   const fetchTvDevices = async () => {
     try {
-      const activeFaculty = currentUser?.faculty_prefix || prefix || 'main';
-      const data = await fetchCampusTvDevices(activeFaculty);
+      const data = await fetchCampusTvDevices(activeFacPrefix);
       if (Array.isArray(data)) {
         setAvailableTvs(data);
       }
     } catch (e) {
       console.error('Error fetching tv devices:', e);
+      setAvailableTvs([]);
     }
   };
 
   useEffect(() => {
     fetchTvDevices();
-  }, [prefix, currentUser?.faculty_prefix]);
+  }, [activeFacPrefix, activeTab]);
 
   const computedSchedules = schedules.map(s => ({ ...s, status: getDynamicStatus(s) }));
 
@@ -1426,7 +1425,7 @@ function AdminDashboard() {
           )}
 
           {activeTab === 'tv_devices' && isSuperAdmin && (
-            <TvDeviceManager onRequestsUpdated={setPendingTvCount} />
+            <TvDeviceManager onRequestsUpdated={setPendingTvCount} onDevicesUpdated={fetchTvDevices} />
           )}
 
           {activeTab === 'users' && isSuperAdmin && (

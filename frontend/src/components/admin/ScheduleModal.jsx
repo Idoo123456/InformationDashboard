@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { X, Save, AlertTriangle, Clock, Calendar, MapPin, Briefcase, Tv, User } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { useDashboard } from '../../context/DashboardContext';
-import { DEFAULT_CAMPUS_TVS, fetchCampusTvDevices } from '../../utils/tvDevices';
+import { fetchCampusTvDevices } from '../../utils/tvDevices';
 import { findRoomConflict, showRoomConflictPopup } from '../../utils/adminAlerts';
 
 export default function ScheduleModal({
@@ -16,8 +16,8 @@ export default function ScheduleModal({
   existingSchedules,
   onSave
 }) {
-  const { prefix, currentUser } = useDashboard();
-  const currentFaculty = currentUser?.faculty_prefix || prefix || 'main';
+  const { prefix, currentUser, isSuperAdmin } = useDashboard();
+  const currentFaculty = isSuperAdmin ? (prefix || 'main') : (currentUser?.faculty_prefix || prefix || 'main');
   const activeFaculty = currentFaculty;
 
   const PIC_PRESETS = [
@@ -44,11 +44,11 @@ export default function ScheduleModal({
   // Ambil data ruangan, PIC, & TV terbaru langsung dari server setiap kali modal dibuka
   useEffect(() => {
     if (isOpen) {
-      const activeFaculty = currentUser?.faculty_prefix || prefix || 'main';
-      const isSuper = currentUser?.role === 'superadmin' || activeFaculty === 'main';
+      const modalFaculty = isSuperAdmin ? (prefix || 'main') : (currentUser?.faculty_prefix || prefix || 'main');
+      const isSuper = isSuperAdmin || modalFaculty === 'main';
 
       // 1. Ambil data Ruangan (Super Admin melihat semua ruangan, fakultas melihat ruangan fakultasnya + pusat)
-      fetch(`/api/rooms?faculty=${activeFaculty}${isSuper ? '&all=true' : ''}`)
+      fetch(`/api/rooms?faculty=${modalFaculty}${isSuper ? '&all=true' : ''}`)
         .then(res => res.ok ? res.json() : [])
         .then(data => {
           if (Array.isArray(data) && data.length > 0) {
@@ -58,7 +58,7 @@ export default function ScheduleModal({
         .catch(err => console.error('Gagal mengambil data ruangan di ScheduleModal:', err));
 
       // 2. Ambil data PIC dari database
-      fetch(`/api/pics?faculty=${activeFaculty}`)
+      fetch(`/api/pics?faculty=${modalFaculty}`)
         .then(res => res.ok ? res.json() : [])
         .then(data => {
           if (Array.isArray(data) && data.length > 0) {
@@ -67,14 +67,14 @@ export default function ScheduleModal({
         })
         .catch(err => console.error('Gagal mengambil data PIC di ScheduleModal:', err));
 
-      // 3. Ambil data TV khusus fakultas ini
-      fetchCampusTvDevices(currentFaculty).then(data => {
+      // 3. Ambil data TV murni dari database untuk unit/fakultas aktif
+      fetchCampusTvDevices(modalFaculty).then(data => {
         if (Array.isArray(data)) {
           setAvailableTvs(data);
         }
       });
     }
-  }, [isOpen, currentFaculty, currentUser?.faculty_prefix, prefix]);
+  }, [isOpen, currentFaculty, currentUser?.faculty_prefix, prefix, isSuperAdmin]);
 
   // Kumpulan seluruh PIC: dari database API, jadwal yang sudah ada, & preset default
   const allPics = Array.from(new Set([
@@ -110,10 +110,10 @@ export default function ScheduleModal({
   const [isCustomPic, setIsCustomPic] = useState(false);
   const [isCustomPartner, setIsCustomPartner] = useState(false);
 
-  // State target TV - jika fakultas khusus, gunakan propTvs atau [] agar tidak tercampur TV Pusat
+  // State target TV - murni bersumber dari database MySQL
   const isMainCampusModal = currentFaculty === 'main';
   const [availableTvs, setAvailableTvs] = useState(() => (
-    propTvs && propTvs.length > 0 ? propTvs : (isMainCampusModal ? DEFAULT_CAMPUS_TVS : [])
+    Array.isArray(propTvs) ? propTvs : []
   ));
   const [isAllTvMode, setIsAllTvMode] = useState(true);
   const [selectedTargetTvs, setSelectedTargetTvs] = useState([]);
@@ -572,8 +572,8 @@ export default function ScheduleModal({
                 <div style={{ maxHeight: '180px', overflowY: 'auto', border: '1px solid #cbd5e1', borderRadius: '0.55rem', padding: '0.4rem', display: 'flex', flexDirection: 'column', gap: '0.35rem', background: 'white' }}>
                   {availableTvs.length === 0 ? (
                     <div style={{ padding: '1rem', textAlign: 'center', color: '#b45309', background: '#fffbeb', border: '1px dashed #f59e0b', borderRadius: '0.45rem', fontSize: '0.8rem' }}>
-                      ⚠️ Belum ada perangkat TV yang terdaftar / disetujui untuk unit <strong>{activeFaculty.toUpperCase()}</strong>.<br/>
-                      Silakan ajukan penambahan TV melalui menu <strong>Layar TV & Pengajuan</strong>.
+                      ⚠️ Belum ada perangkat TV yang terdaftar di database untuk unit <strong>{isMainCampusModal ? 'Pusat' : activeFaculty.toUpperCase()}</strong>.<br/>
+                      Silakan {isSuperAdmin ? <>tambahkan TV di menu <strong>Kelola Perangkat TV</strong></> : <>ajukan penambahan TV melalui menu <strong>Layar TV &amp; Pengajuan</strong></>}.
                     </div>
                   ) : (
                     availableTvs.map(dev => {

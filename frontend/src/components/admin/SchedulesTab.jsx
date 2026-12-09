@@ -3,7 +3,7 @@ import { List, Calendar, LayoutGrid, Plus, Save, Search, User, Edit, Trash2, Che
 import { getDynamicStatus, showToastPopup } from '../../utils/adminAlerts';
 import { getLocalDateStr } from '../../utils/dateUtils';
 import { useDashboard } from '../../context/DashboardContext';
-import { DEFAULT_CAMPUS_TVS, fetchCampusTvDevices } from '../../utils/tvDevices';
+import { fetchCampusTvDevices } from '../../utils/tvDevices';
 import Pagination from './Pagination';
 
 const FILTER_LABELS = {
@@ -39,14 +39,14 @@ export default function SchedulesTab({
   deleteSchedule,
   handleSaveSchedules
 }) {
-  const { prefix, currentUser } = useDashboard();
-  const currentFaculty = currentUser?.faculty_prefix || prefix || 'main';
+  const { prefix, currentUser, isSuperAdmin } = useDashboard();
+  const currentFaculty = isSuperAdmin ? (prefix || 'main') : (currentUser?.faculty_prefix || prefix || 'main');
 
   const isMainCampus = currentFaculty === 'main';
 
-  // Perangkat TV yang terdaftar di database - default ke daftar TV kampus hanya jika main
+  // Perangkat TV yang terdaftar murni di database MySQL
   const [availableTvs, setAvailableTvs] = useState(() => (
-    propTvs && propTvs.length > 0 ? propTvs : (isMainCampus ? DEFAULT_CAMPUS_TVS : [])
+    Array.isArray(propTvs) ? propTvs : []
   ));
 
   // State Modal Target TV
@@ -1030,8 +1030,8 @@ export default function SchedulesTab({
                   <div style={{ maxHeight: '220px', overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: '0.65rem', padding: '0.5rem', display: 'flex', flexDirection: 'column', gap: '0.4rem', background: '#fafbfc' }}>
                     {availableTvs.length === 0 ? (
                       <div style={{ padding: '1.25rem', textAlign: 'center', color: '#b45309', background: '#fffbeb', border: '1px dashed #f59e0b', borderRadius: '0.5rem', fontSize: '0.85rem' }}>
-                        ⚠️ Belum ada perangkat TV yang terdaftar / disetujui untuk unit <strong>{currentFaculty.toUpperCase()}</strong>.<br />
-                        Silakan ajukan penambahan TV di menu <strong>Layar TV & Pengajuan</strong>.
+                        ⚠️ Belum ada perangkat TV yang terdaftar di database untuk unit <strong>{isMainCampus ? 'Pusat' : currentFaculty.toUpperCase()}</strong>.<br />
+                        Silakan {isSuperAdmin ? <>tambahkan TV di menu <strong>Kelola Perangkat TV</strong></> : <>ajukan penambahan TV di menu <strong>Layar TV &amp; Pengajuan</strong></>}.
                       </div>
                     ) : (
                       availableTvs.map(dev => {

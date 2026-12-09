@@ -9,7 +9,7 @@ import { resolveMediaInfo } from '../../utils/mediaUtils';
 import SlideMedia from '../display/SlideMedia';
 import { showToastPopup } from '../../utils/adminAlerts';
 import { useDashboard } from '../../context/DashboardContext';
-import { DEFAULT_CAMPUS_TVS, fetchCampusTvDevices } from '../../utils/tvDevices';
+import { fetchCampusTvDevices } from '../../utils/tvDevices';
 import Pagination from './Pagination';
 
 const PRESET_GRADIENTS = [
@@ -37,13 +37,13 @@ export default function SlidesTab({
   handleImageUpload,
   handleMediaUpload
 }) {
-  const { prefix, currentUser } = useDashboard();
-  const currentFaculty = currentUser?.faculty_prefix || prefix || 'main';
+  const { prefix, currentUser, isSuperAdmin } = useDashboard();
+  const currentFaculty = isSuperAdmin ? (prefix || 'main') : (currentUser?.faculty_prefix || prefix || 'main');
   const isMainCampus = currentFaculty === 'main';
 
-  // Perangkat TV yang terdaftar
+  // Perangkat TV yang terdaftar murni dari database
   const [availableTvs, setAvailableTvs] = useState(() => (
-    propTvs && propTvs.length > 0 ? propTvs : (isMainCampus ? DEFAULT_CAMPUS_TVS : [])
+    Array.isArray(propTvs) ? propTvs : []
   ));
 
   // State pencarian & filter slide ("Tombol Garis 3")
@@ -81,6 +81,7 @@ export default function SlidesTab({
 
   // State Modal Detail Slide (id slide yang sedang dibuka detailnya)
   const [editingSlideId, setEditingSlideId] = useState(null);
+  const [isSpecificTvMode, setIsSpecificTvMode] = useState(false);
 
   // Helper rentang tanggal kalender untuk slide
   const getWeekRange = (offsetWeeks = 0) => {
@@ -136,15 +137,34 @@ export default function SlidesTab({
     }
   }, [propTvs]);
 
-  // Ambil daftar TV dari backend
+  // Ambil daftar TV dari backend (dan segarkan setiap modal detail slide dibuka)
   useEffect(() => {
     fetchCampusTvDevices(currentFaculty).then(data => {
       if (Array.isArray(data)) setAvailableTvs(data);
     });
-  }, [currentFaculty]);
+  }, [currentFaculty, editingSlideId]);
 
   // Cari slide yang sedang diedit
   const editingSlide = localSlides.find(s => s.id === editingSlideId) || null;
+
+  useEffect(() => {
+    if (!editingSlide) {
+      setIsSpecificTvMode(false);
+      return;
+    }
+    const rawTargets = editingSlide.targetTvs || editingSlide.target_tvs;
+    let parsed = [];
+    if (Array.isArray(rawTargets)) parsed = rawTargets;
+    else if (typeof rawTargets === 'string' && rawTargets.trim()) {
+      try {
+        const p = JSON.parse(rawTargets);
+        if (Array.isArray(p)) parsed = p;
+      } catch {
+        parsed = rawTargets.split(',').map(s => s.trim()).filter(Boolean);
+      }
+    }
+    setIsSpecificTvMode(parsed.length > 0 && !parsed.includes('all'));
+  }, [editingSlideId]);
 
   // Helper mendapatkan judul string bersih
   const getSlideTitle = (title) => {
@@ -1314,12 +1334,14 @@ export default function SlidesTab({
 
                 {(() => {
                   const { isGlobal, targets } = getTargetTvs(editingSlide);
+                  const showSpecificPanel = isSpecificTvMode || !isGlobal;
 
                   return (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                       {/* Pilihan 1: Semua TV */}
                       <div
                         onClick={() => {
+                          setIsSpecificTvMode(false);
                           updateSlide(editingSlide.id, 'targetTvs', []);
                           updateSlide(editingSlide.id, 'target_tvs', []);
                         }}
@@ -1329,8 +1351,8 @@ export default function SlidesTab({
                           gap: '0.75rem',
                           padding: '0.75rem 1rem',
                           borderRadius: '0.65rem',
-                          border: `2px solid ${isGlobal ? '#2563eb' : '#e2e8f0'}`,
-                          background: isGlobal ? '#eff6ff' : 'white',
+                          border: `2px solid ${!showSpecificPanel ? '#2563eb' : '#e2e8f0'}`,
+                          background: !showSpecificPanel ? '#eff6ff' : 'white',
                           cursor: 'pointer',
                           transition: 'all 0.15s'
                         }}
@@ -1338,20 +1360,21 @@ export default function SlidesTab({
                         <input
                           type="radio"
                           name="target_tv_radio"
-                          checked={isGlobal}
+                          checked={!showSpecificPanel}
                           onChange={() => {
+                            setIsSpecificTvMode(false);
                             updateSlide(editingSlide.id, 'targetTvs', []);
                             updateSlide(editingSlide.id, 'target_tvs', []);
                           }}
                           style={{ width: '18px', height: '18px', accentColor: '#2563eb', cursor: 'pointer' }}
                         />
                         <div>
-                          <div style={{ fontSize: '0.88rem', fontWeight: 800, color: isGlobal ? '#1e40af' : '#1e293b' }}>
+                          <div style={{ fontSize: '0.88rem', fontWeight: 800, color: !showSpecificPanel ? '#1e40af' : '#1e293b' }}>
                             {isMainCampus 
                               ? '🌐 Tampilkan di Seluruh Layar TV Kampus (Global)' 
                               : `🌐 Tampilkan di Seluruh Layar TV Fakultas (${currentFaculty.toUpperCase()})`}
                           </div>
-                          <div style={{ fontSize: '0.75rem', color: isGlobal ? '#3b82f6' : '#64748b' }}>
+                          <div style={{ fontSize: '0.75rem', color: !showSpecificPanel ? '#3b82f6' : '#64748b' }}>
                             Slide otomatis tayang di setiap TV tanpa batasan (rekomendasi).
                           </div>
                         </div>
@@ -1360,8 +1383,9 @@ export default function SlidesTab({
                       {/* Pilihan 2: TV Tertentu */}
                       <div
                         onClick={() => {
-                          if (isGlobal) {
-                            const initial = availableTvs.length > 0 ? [String(availableTvs[0].id)] : [];
+                          setIsSpecificTvMode(true);
+                          if (isGlobal && availableTvs.length > 0) {
+                            const initial = [String(availableTvs[0].id)];
                             updateSlide(editingSlide.id, 'targetTvs', initial);
                             updateSlide(editingSlide.id, 'target_tvs', initial);
                           }
@@ -1372,8 +1396,8 @@ export default function SlidesTab({
                           gap: '0.75rem',
                           padding: '0.75rem 1rem',
                           borderRadius: '0.65rem',
-                          border: `2px solid ${!isGlobal ? '#2563eb' : '#e2e8f0'}`,
-                          background: !isGlobal ? '#eff6ff' : 'white',
+                          border: `2px solid ${showSpecificPanel ? '#2563eb' : '#e2e8f0'}`,
+                          background: showSpecificPanel ? '#eff6ff' : 'white',
                           cursor: 'pointer',
                           transition: 'all 0.15s'
                         }}
@@ -1381,10 +1405,11 @@ export default function SlidesTab({
                         <input
                           type="radio"
                           name="target_tv_radio"
-                          checked={!isGlobal}
+                          checked={showSpecificPanel}
                           onChange={() => {
-                            if (isGlobal) {
-                              const initial = availableTvs.length > 0 ? [String(availableTvs[0].id)] : [];
+                            setIsSpecificTvMode(true);
+                            if (isGlobal && availableTvs.length > 0) {
+                              const initial = [String(availableTvs[0].id)];
                               updateSlide(editingSlide.id, 'targetTvs', initial);
                               updateSlide(editingSlide.id, 'target_tvs', initial);
                             }
@@ -1392,51 +1417,54 @@ export default function SlidesTab({
                           style={{ width: '18px', height: '18px', accentColor: '#2563eb', cursor: 'pointer' }}
                         />
                         <div>
-                          <div style={{ fontSize: '0.88rem', fontWeight: 800, color: !isGlobal ? '#1e40af' : '#1e293b' }}>
+                          <div style={{ fontSize: '0.88rem', fontWeight: 800, color: showSpecificPanel ? '#1e40af' : '#1e293b' }}>
                             🎯 Tampilkan Hanya di Layar TV Tertentu
                           </div>
-                          <div style={{ fontSize: '0.75rem', color: !isGlobal ? '#3b82f6' : '#64748b' }}>
+                          <div style={{ fontSize: '0.75rem', color: showSpecificPanel ? '#3b82f6' : '#64748b' }}>
                             Pilih secara spesifik perangkat TV mana yang menayangkan slide ini.
                           </div>
                         </div>
                       </div>
 
                       {/* DAFTAR CHECKBOX TV */}
-                      {!isGlobal && (
+                      {showSpecificPanel && (
                         <div style={{ background: 'white', padding: '0.85rem', borderRadius: '0.65rem', border: '1px solid #cbd5e1', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
                             <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#475569' }}>
                               Daftar TV Tersedia ({availableTvs.length}):
                             </span>
-                            <div style={{ display: 'flex', gap: '0.4rem' }}>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const allIds = availableTvs.map(t => String(t.id));
-                                  updateSlide(editingSlide.id, 'targetTvs', allIds);
-                                  updateSlide(editingSlide.id, 'target_tvs', allIds);
-                                }}
-                                style={{ padding: '0.2rem 0.5rem', fontSize: '0.72rem', fontWeight: 700, background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '0.35rem', color: '#2563eb', cursor: 'pointer' }}
-                              >
-                                Pilih Semua
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  updateSlide(editingSlide.id, 'targetTvs', []);
-                                  updateSlide(editingSlide.id, 'target_tvs', []);
-                                }}
-                                style={{ padding: '0.2rem 0.5rem', fontSize: '0.72rem', fontWeight: 700, background: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '0.35rem', color: '#64748b', cursor: 'pointer' }}
-                              >
-                                Kosongkan
-                              </button>
-                            </div>
+                            {availableTvs.length > 0 && (
+                              <div style={{ display: 'flex', gap: '0.4rem' }}>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const allIds = availableTvs.map(t => String(t.id));
+                                    updateSlide(editingSlide.id, 'targetTvs', allIds);
+                                    updateSlide(editingSlide.id, 'target_tvs', allIds);
+                                  }}
+                                  style={{ padding: '0.2rem 0.5rem', fontSize: '0.72rem', fontWeight: 700, background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '0.35rem', color: '#2563eb', cursor: 'pointer' }}
+                                >
+                                  Pilih Semua
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    updateSlide(editingSlide.id, 'targetTvs', []);
+                                    updateSlide(editingSlide.id, 'target_tvs', []);
+                                  }}
+                                  style={{ padding: '0.2rem 0.5rem', fontSize: '0.72rem', fontWeight: 700, background: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '0.35rem', color: '#64748b', cursor: 'pointer' }}
+                                >
+                                  Kosongkan
+                                </button>
+                              </div>
+                            )}
                           </div>
 
                           <div style={{ maxHeight: '180px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                             {availableTvs.length === 0 ? (
-                              <div style={{ padding: '1rem', textAlign: 'center', color: '#b45309', background: '#fffbeb', borderRadius: '0.5rem', fontSize: '0.82rem' }}>
-                                Belum ada TV terdaftar untuk unit ini.
+                              <div style={{ padding: '1rem', textAlign: 'center', color: '#b45309', background: '#fffbeb', border: '1px dashed #f59e0b', borderRadius: '0.5rem', fontSize: '0.82rem' }}>
+                                ⚠️ Belum ada perangkat TV terdaftar di database untuk unit <strong>{isMainCampus ? 'Pusat' : currentFaculty.toUpperCase()}</strong>.<br />
+                                Silakan {isSuperAdmin ? <>tambahkan TV di menu <strong>Kelola Perangkat TV</strong></> : <>ajukan penambahan TV di menu <strong>Layar TV &amp; Pengajuan</strong></>}.
                               </div>
                             ) : (
                               availableTvs.map(dev => {
